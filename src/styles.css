@@ -1,0 +1,165 @@
+/* ===== Brand font =====
+   Uses the official PNU font when it is installed on the device (or placed in fonts/),
+   otherwise falls back to IBM Plex Sans Arabic (SIL OFL), the closest open match. */
+@font-face { font-family: "Brand"; font-weight: 300; font-display: block;
+  src: local("PNU Light"), local("PNU-Light"), url("fonts/plex-ar-300.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F, U+060C, U+061B, U+061F; }
+@font-face { font-family: "Brand"; font-weight: 400; font-display: block;
+  src: local("PNU"), local("PNU-Regular"), local("PNU Regular"), url("fonts/plex-ar-400.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F, U+060C, U+061B, U+061F; }
+@font-face { font-family: "Brand"; font-weight: 500; font-display: block;
+  src: local("PNU Medium"), local("PNU-Medium"), url("fonts/plex-ar-500.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F, U+060C, U+061B, U+061F; }
+@font-face { font-family: "Brand"; font-weight: 700; font-display: block;
+  src: local("PNU Bold"), local("PNU-Bold"), url("fonts/plex-ar-700.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F, U+060C, U+061B, U+061F; }
+@font-face { font-family: "Brand"; font-weight: 300; font-display: block;
+  src: local("PNU Light"), local("PNU-Light"), url("fonts/plex-lat-300.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+@font-face { font-family: "Brand"; font-weight: 400; font-display: block;
+  src: local("PNU"), local("PNU-Regular"), url("fonts/plex-lat-400.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+@font-face { font-family: "Brand"; font-weight: 500; font-display: block;
+  src: local("PNU Medium"), local("PNU-Medium"), url("fonts/plex-lat-500.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+@font-face { font-family: "Brand"; font-weight: 700; font-display: block;
+  src: local("PNU Bold"), local("PNU-Bold"), url("fonts/plex-lat-700.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+
+:root {
+  /* Identity palette (theme of the approved templates) */
+  --teal: #02747F;
+  --teal-2: #007881;
+  --green: #4BA586;
+  --mint: #00D273;
+  --bright: #19CA81;
+  --glow: #30FFAA;
+  --violet: #8984CA;
+  --sky: #00A8CF;
+  --ink: #000;
+  --ui-bg: #F3F5F5;
+  --ui-line: #DCE3E3;
+  --ui-text: #24363A;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: "Brand", "Segoe UI", Tahoma, sans-serif;
+  background: var(--ui-bg);
+  color: var(--ui-text);
+}
+
+/* ===== App chrome ===== */
+.topbar {
+  display: flex; align-items: center; gap: 20px;
+  padding: 14px 28px; background: #fff; border-bottom: 4px solid var(--teal);
+}
+.topbar-logo { height: 64px; width: auto; }
+.topbar h1 { margin: 0; font-size: 22px; font-weight: 700; color: var(--teal); }
+.topbar p { margin: 4px 0 0; font-size: 14px; font-weight: 300; }
+
+.layout {
+  display: grid; grid-template-columns: 400px 1fr; gap: 24px;
+  padding: 24px 28px; align-items: start;
+}
+@media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } }
+
+.panel { display: flex; flex-direction: column; gap: 16px; }
+.block {
+  background: #fff; border: 1px solid var(--ui-line); border-radius: 10px; padding: 16px 18px;
+}
+.block h2 { margin: 0 0 12px; font-size: 16px; font-weight: 700; color: var(--teal); }
+
+.types { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.type-btn {
+  font: inherit; font-size: 15px; font-weight: 500; padding: 10px 8px; cursor: pointer;
+  border: 1.5px solid var(--ui-line); background: #fff; border-radius: 8px; color: var(--ui-text);
+}
+.type-btn:hover { border-color: var(--teal); }
+.type-btn[aria-checked="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
+.type-btn small { display: block; font-size: 11px; font-weight: 300; opacity: .8; }
+
+.field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+.field:last-child { margin-bottom: 0; }
+.field label { font-size: 14px; font-weight: 500; }
+.field small { font-size: 12px; font-weight: 300; color: #5d6d70; }
+.field input[type=text], .field input[type=url], .field input[type=date], .field input[type=time],
+.field textarea, .field select {
+  font: inherit; font-size: 15px; padding: 8px 10px; border: 1px solid var(--ui-line); border-radius: 6px;
+  background: #fff; color: var(--ui-text); width: 100%;
+}
+.field textarea { min-height: 70px; resize: vertical; line-height: 1.6; }
+.field input:focus, .field textarea:focus, .field select:focus { outline: 2px solid var(--teal); outline-offset: 0; border-color: var(--teal); }
+.field input[type=file] { font: inherit; font-size: 13px; }
+.row { display: flex; gap: 8px; align-items: center; }
+.row > * { flex: 1; }
+.row > .link { flex: 0 0 auto; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.link { font: inherit; font-size: 13px; background: none; border: 0; color: var(--teal); cursor: pointer; text-decoration: underline; padding: 4px; }
+
+.swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+.swatch { width: 30px; height: 30px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1px var(--ui-line); cursor: pointer; padding: 0; }
+.swatch[aria-checked="true"] { box-shadow: 0 0 0 2px var(--ui-text); }
+
+.actions { display: flex; flex-direction: column; gap: 8px; }
+.btn {
+  font: inherit; font-size: 16px; font-weight: 500; padding: 11px; border-radius: 8px; cursor: pointer;
+  border: 1.5px solid var(--teal); background: #fff; color: var(--teal);
+}
+.btn.primary { background: var(--teal); color: #fff; }
+.btn.ghost { border-color: transparent; font-size: 14px; color: #5d6d70; }
+.btn:disabled { opacity: .5; cursor: progress; }
+.status { margin: 0; font-size: 13px; min-height: 1.2em; }
+
+.preview-wrap { position: sticky; top: 16px; }
+.preview-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; font-weight: 500; }
+.preview-head .hint { font-size: 12px; font-weight: 300; }
+.preview {
+  background: #fff; border: 1px solid var(--ui-line); border-radius: 10px; padding: 16px;
+  overflow: hidden; display: flex; justify-content: center;
+}
+.preview-inner { position: relative; }
+.preview-inner .stage { position: absolute; top: 0; left: 0; transform-origin: top left; box-shadow: 0 2px 14px rgba(0,0,0,.12); }
+
+/* ===== Design canvas (units = PowerPoint points of the approved template) ===== */
+.stage {
+  position: relative; overflow: hidden; background: #fff; direction: rtl;
+  font-family: "Brand", sans-serif; color: var(--ink);
+}
+.stage * { margin: 0; }
+.el { position: absolute; }
+.el.img img, .el img.fill { width: 100%; height: 100%; display: block; }
+.contain { object-fit: contain; }
+.cover { object-fit: cover; }
+.t { line-height: 1.35; white-space: pre-line; overflow: hidden; overflow-wrap: anywhere; }
+.r { text-align: right; } .c { text-align: center; }
+.w3 { font-weight: 300; } .w4 { font-weight: 400; } .w5 { font-weight: 500; } .w7 { font-weight: 700; }
+.vcenter { display: flex; flex-direction: column; justify-content: center; }
+.hide { display: none !important; }
+.hl { color: var(--glow); }
+
+.qr { background: #fff; display: flex; align-items: center; justify-content: center; }
+.qr img, .qr svg { width: 100%; height: 100%; object-fit: contain; }
+.qr-cap { font-size: 13px; font-weight: 300; text-align: center; white-space: nowrap; }
+
+.bullets { list-style: none; padding: 0; }
+.bullets li { position: relative; padding-right: 22px; }
+.bullets li::before { content: ""; position: absolute; right: 2px; top: .62em; width: 9px; height: 9px; border-radius: 50%; background: var(--green); }
+
+.vsep { position: absolute; width: 0; border-right: 1px solid #BFBFBF; }
+
+.pattern-panel {
+  background-color: var(--teal);
+  background-image: url("assets/ribbon-pattern.png");
+  background-size: 40px 265px; background-repeat: repeat;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; color: #fff;
+}
+.pattern-panel .pp-box { background: var(--teal); padding: 18px 26px; border-radius: 6px; box-shadow: 0 0 0 1px rgba(255,255,255,.15); }
+.pattern-panel .pp-title { font-weight: 500; line-height: 1.3; }
+.pattern-panel .pp-sub { font-weight: 700; color: var(--glow); line-height: 1.15; }
+
+/* greeting template */
+.g-photo { overflow: hidden; border-radius: 0 0 28px 28px; }
+.g-band { background: rgba(25, 202, 129, .10); border-radius: 4px; color: #fff; display: flex; align-items: center; justify-content: center; }
+.g-sec { display: flex; align-items: center; gap: 14px; color: var(--glow); }
+.g-sec::before, .g-sec::after { content: ""; flex: 1; border-top: 1px solid rgba(255,255,255,.55); }
+.g-names { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: 10px; row-gap: 12px; align-content: start; color: #fff; font-size: 14px; }
+.g-names span { position: relative; padding-right: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.g-names span::before { content: ""; position: absolute; right: 0; top: .5em; width: 7px; height: 7px; border-radius: 50%; background: var(--bright); }
+.g-foot-line { border-top: 1px solid rgba(255,255,255,.45); }
+.g-diamond { width: 7px; height: 7px; background: #fff; transform: rotate(45deg); }
+.white-logo { filter: brightness(0) invert(1); }

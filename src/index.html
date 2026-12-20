@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قوالب الإعلانات المعتمدة | جامعة الأميرة نورة بنت عبدالرحمن</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <img src="assets/logo-pnu.png" alt="جامعة الأميرة نورة بنت عبدالرحمن" class="topbar-logo">
+  <div>
+    <h1>منصة قوالب الإعلانات المعتمدة</h1>
+    <p>اختاري نوع الإعلان، عبّئي البيانات، ثم صدّري التصميم بصيغة PNG أو PDF. التصميم ثابت ومطابق للهوية البصرية.</p>
+  </div>
+</header>
+
+<main class="layout">
+  <aside class="panel" aria-label="بيانات الإعلان">
+    <section class="block">
+      <h2>١. نوع الإعلان</h2>
+      <div class="types" id="types" role="radiogroup" aria-label="نوع الإعلان"></div>
+    </section>
+
+    <section class="block">
+      <h2>٢. البيانات</h2>
+      <form id="fields" autocomplete="off" onsubmit="return false"></form>
+    </section>
+
+    <section class="block">
+      <h2>٣. الشعارات والباركود</h2>
+      <div class="field">
+        <label for="mainLogo">شعار الجهة (أعلى اليمين)</label>
+        <select id="mainLogo">
+          <option value="deanship" selected>شعار عمادة البحث العلمي والمكتبات</option>
+          <option value="pnu">شعار الجامعة الرئيسي</option>
+          <option value="custom">رفع شعار جهة آخر…</option>
+        </select>
+        <input type="file" id="mainLogoFile" accept="image/*" hidden>
+        <small>يُرفع شعار الجهة المعتمد بنفس مقاس شعار الجامعة (خلفية شفافة).</small>
+      </div>
+      <div class="field">
+        <label for="extraLogoFile">شعار إضافي لجهة مشاركة (اختياري)</label>
+        <div class="row">
+          <input type="file" id="extraLogoFile" accept="image/*">
+          <button type="button" class="link" id="extraLogoClear">إزالة</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="qrLink">رابط التسجيل / الباركود (اختياري)</label>
+        <input type="url" id="qrLink" dir="ltr" placeholder="https://forms.pnu.edu.sa/...">
+        <small>يُولَّد الباركود تلقائياً من الرابط، أو ارفعي صورة باركود جاهزة:</small>
+        <div class="row">
+          <input type="file" id="qrFile" accept="image/*">
+          <button type="button" class="link" id="qrClear">إزالة</button>
+        </div>
+      </div>
+      <div class="field" id="imageField">
+        <label for="graphicFile">صورة المساحة الرسومية (اختياري)</label>
+        <div class="row">
+          <input type="file" id="graphicFile" accept="image/*">
+          <button type="button" class="link" id="graphicClear">إزالة</button>
+        </div>
+        <small>إن لم تُرفع صورة يظهر النمط البصري المعتمد للهوية.</small>
+      </div>
+      <div class="field">
+        <label>لون الشريط فوق التذييل (حسب لون الجهة)</label>
+        <div class="swatches" id="barColors"></div>
+      </div>
+    </section>
+
+    <section class="block actions">
+      <button type="button" class="btn primary" id="exportPng">تحميل PNG</button>
+      <button type="button" class="btn" id="exportPdf">تحميل PDF</button>
+      <button type="button" class="btn ghost" id="resetBtn">إعادة تعيين النوع الحالي</button>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </section>
+  </aside>
+
+  <section class="preview-wrap" aria-label="المعاينة">
+    <div class="preview-head">
+      <span>المعاينة المباشرة</span>
+      <span class="hint" id="sizeHint">المقاس مطابق للقالب المعتمد (1270 × 808)</span>
+    </div>
+    <div class="preview" id="previewBox">
+      <div class="stage" id="stage"></div>
+    </div>
+  </section>
+</main>
+
+<script src="vendor/html-to-image.js"></script>
+<script src="vendor/jspdf.umd.min.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
