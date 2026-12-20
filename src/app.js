@@ -100,14 +100,12 @@
     },
     {
       id: "announce", label: "إعلان عام", sub: "قالب إعلان", tpl: "announce",
-      fields: ["title", "body", "contact", "note", "graphicTitle", "graphicSub"],
+      fields: ["title", "body", "contact", "note"],
       d: {
         title: "عنوان الإعلان",
         body: "هذا النص مثال يمكن أن يستبدل في نفس المساحة، ويكتب فيه نص الإعلان بشكل مختصر وواضح.",
         contact: "email@pnu.edu.sa",
-        note: "",
-        graphicTitle: "عمادة البحث العلمي والمكتبات",
-        graphicSub: "إعلان"
+        note: ""
       }
     },
     {
@@ -314,7 +312,8 @@
     render: function (d) {
       var h = chrome();
       h += '<div class="el" style="' + box(39, 0, 550, 618) + 'overflow:hidden">' +
-        (state.graphic ? '<img class="fill cover" src="' + state.graphic + '" alt="">' : patternPanel(d.graphicTitle, d.graphicSub, 1)) + "</div>";
+        (state.graphic ? '<img class="fill cover" src="' + state.graphic + '" alt="">'
+          : '<div class="ph-hint">مساحة خاصة لإضافة صورة<br><small>ارفعي الصورة من قسم «الشعارات والباركود» — لا تظهر هذه العبارة في الملف المُصدَّر</small></div>') + "</div>";
       h += '<div class="el img" style="' + box(39, 0, 101, 280) + '"><img src="' + A.ribbonAnnounce + '" alt=""></div>';
       h += '<div class="el vcenter" style="' + box(634, 231, 573, 88) + '"><p class="t r w7" data-fit="40" style="font-size:40px;color:#007881;line-height:1.2;max-height:88px">' + esc(d.title) + "</p></div>";
       h += '<p class="el t r w4" data-fit="32" style="' + box(634, 342, 573, 290) + 'font-size:32px;line-height:1.5">' + esc(d.body) + "</p>";
@@ -511,6 +510,7 @@
     var ratio = tpl.w > 1000 ? 2.5 : 3.4;
     var opts = {
       width: tpl.w, height: tpl.h, pixelRatio: ratio, cacheBust: false,
+      filter: function (n) { return !(n.classList && n.classList.contains("ph-hint")); },
       style: { transform: "none", position: "relative", top: "0", left: "0", boxShadow: "none" }
     };
     if (document.fonts && document.fonts.ready) {
