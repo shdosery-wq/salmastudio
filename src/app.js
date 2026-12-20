@@ -672,6 +672,7 @@
   stage.parentNode.insertBefore(inner, stage);
   inner.appendChild(stage);
 
+  var yr = $("year"); if (yr) yr.textContent = String(new Date().getFullYear());
   wireUploads();
   buildTypes();
   buildForm();
