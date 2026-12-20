@@ -47,7 +47,12 @@
     message: { label: "نص التهنئة", type: "textarea", hint: "ضعي الكلمة بين نجمتين *هكذا* لتظهر باللون الأخضر المضيء" },
     sectionTitle: { label: "العنوان الختامي", type: "text" },
     names: { label: "الأسماء (اختياري، اسم في كل سطر)", type: "textarea" },
-    account: { label: "حساب الجهة", type: "text" }
+    account: { label: "حساب الجهة", type: "text" },
+    period: { label: "الفترة / التاريخ (اختياري)", type: "text" },
+    summary: { label: "ملخص التقرير (اختياري)", type: "textarea" },
+    chartTitle: { label: "عنوان الرسم البياني", type: "text" },
+    chartType: { label: "شكل الإحصائيات", type: "select", options: [["bars", "رسم بياني بالأعمدة"], ["donuts", "نسب دائرية (للأرقام من 100)"]] },
+    stats: { label: "الإحصائيات (حتى 6)", type: "stats", hint: "يمكن إضافة رمز بعد الرقم مثل % أو +" }
   };
 
   /* ---------- announcement types ---------- */
@@ -118,6 +123,24 @@
       }
     },
     {
+      id: "report", label: "تقرير وإحصائيات", sub: "قالب تقرير", tpl: "report",
+      fields: ["title", "period", "summary", "stats", "chartType", "chartTitle", "note"],
+      d: {
+        title: "التقرير الربعي لعمادة البحث العلمي والمكتبات",
+        period: "الربع الأول 2026",
+        summary: "ملخص مختصر لأبرز منجزات الفترة ومؤشرات الأداء.",
+        chartType: "bars",
+        chartTitle: "مؤشرات الأداء",
+        stats: [
+          { l: "الورش التدريبية", v: "24" },
+          { l: "المستفيدات", v: "1250" },
+          { l: "الساعات التدريبية", v: "96" },
+          { l: "نسبة الرضا", v: "92%" }
+        ],
+        note: ""
+      }
+    },
+    {
       id: "eid", label: "الأعياد", sub: "قالب تهنئة", tpl: "greeting",
       fields: ["entity", "message", "sectionTitle", "names", "account"],
       d: {
@@ -144,7 +167,7 @@
     qrLink: saved.qrLink || ""
   };
   TYPES.forEach(function (t) {
-    state.data[t.id] = Object.assign({}, t.d, (saved.data && saved.data[t.id]) || {});
+    state.data[t.id] = Object.assign(JSON.parse(JSON.stringify(t.d)), (saved.data && saved.data[t.id]) || {});
   });
 
   function byId(id) { for (var i = 0; i < TYPES.length; i++) if (TYPES[i].id === id) return TYPES[i]; return null; }
@@ -313,6 +336,72 @@
     }
   };
 
+  /* قالب تقرير — chart styles taken from the approved presentation template (قالب عرض) */
+  var STAT_COLORS = ["#02747F", "#4BA586", "#8984CA", "#00A8CF", "#00D273", "#8E8E8E"];
+  function toNum(v) {
+    var s = String(v || "").replace(/[٠-٩]/g, function (c) { return "٠١٢٣٤٥٦٧٨٩".indexOf(c); }).replace(/[,٬\s]/g, "");
+    var m = s.match(/-?\d+(\.\d+)?/);
+    return m ? parseFloat(m[0]) : 0;
+  }
+  function fmtVal(v) {
+    var s = String(v || "").trim();
+    return s.replace(/\d{4,}/g, function (n) { return Number(n).toLocaleString("en-US"); });
+  }
+  TPL.report = {
+    w: 1270, h: 808,
+    render: function (d) {
+      var h = chrome();
+      var stats = (d.stats || []).filter(function (x) { return x && (x.l || x.v); }).slice(0, 6);
+      h += qrBlock(39, 36, 99, 91, "");
+      h += '<div class="el vcenter" style="' + box(634, 200, 592, 66) + 'background:#02747F;padding:0 16px">' +
+        '<p class="t r w5" data-fit="30" style="color:#fff;font-size:30px;max-height:66px;line-height:1.2">' + esc(d.title) + "</p></div>";
+      if (d.period) h += '<div class="el vcenter" style="' + box(780, 268, 446, 44) + 'background:#4BA586;padding:0 16px">' +
+        '<p class="t r w4" data-fit="22" style="color:#fff;font-size:22px;white-space:nowrap">' + esc(d.period) + "</p></div>";
+      var top = 330;
+      if (d.summary) {
+        h += '<p class="el t r w4" data-fit="22" style="' + box(634, 330, 592, 92) + 'font-size:22px;line-height:1.45">' + esc(d.summary) + "</p>";
+        top = 440;
+      }
+      /* KPI cards */
+      if (stats.length) {
+        var cols = stats.length <= 2 ? stats.length : (stats.length === 4 ? 2 : 3);
+        var rows = Math.ceil(stats.length / cols), gap = 14;
+        var areaH = 700 - top, cw = (592 - gap * (cols - 1)) / cols, ch = Math.min(130, (areaH - gap * (rows - 1)) / rows);
+        stats.forEach(function (st, i) {
+          var c = i % cols, r = Math.floor(i / cols), col = STAT_COLORS[i % STAT_COLORS.length];
+          var x = 1226 - (c + 1) * cw - c * gap, y = top + r * (ch + gap);
+          h += '<div class="el kpi" style="' + box(Math.round(x), Math.round(y), Math.round(cw), Math.round(ch)) + "border-top-color:" + col + '">' +
+            '<p class="w7 kpi-v" style="color:' + col + ";font-size:" + Math.round(Math.min(cols === 3 ? 42 : 50, (cw - 32) / Math.max(1, fmtVal(st.v).length) * 1.7, ch * 0.42)) + 'px" dir="auto">' + esc(fmtVal(st.v)) + "</p>" +
+            '<p class="w4 kpi-l t" style="font-size:18px">' + esc(st.l) + "</p></div>";
+        });
+      }
+      /* chart panel */
+      h += '<div class="el chart-panel" style="' + box(39, 190, 560, 510) + '">';
+      if (d.chartTitle) h += '<p class="w5 chart-title">' + esc(d.chartTitle) + "</p>";
+      if (stats.length) {
+        if (d.chartType === "donuts") {
+          h += '<div class="donuts n' + stats.length + '">' + stats.map(function (st, i) {
+            var p = Math.max(0, Math.min(100, toNum(st.v))), col = STAT_COLORS[i % STAT_COLORS.length];
+            return '<div class="donut-cell"><div class="donut" style="background:conic-gradient(' + col + " 0 " + p + "%, #EDEDED " + p + '% 100%)">' +
+              '<div class="donut-hole w7">' + esc(Math.round(p * 10) / 10 + "%") + "</div></div>" +
+              '<p class="w4 donut-l">' + esc(st.l) + "</p></div>";
+          }).join("") + "</div>";
+        } else {
+          var max = Math.max.apply(null, stats.map(function (st) { return toNum(st.v); }).concat([1]));
+          h += '<div class="bars">' + stats.map(function (st, i) {
+            var pct = Math.max(2, toNum(st.v) / max * 100), col = STAT_COLORS[i % STAT_COLORS.length];
+            return '<div class="bar-col"><p class="w5 bar-v" style="color:' + col + '">' + esc(fmtVal(st.v)) + "</p>" +
+              '<div class="bar-track"><div class="bar" style="height:' + pct + "%;background:" + col + '"></div></div>' +
+              '<p class="w4 bar-l">' + esc(st.l) + "</p></div>";
+          }).join("") + "</div>";
+        }
+      }
+      h += "</div>";
+      if (d.note) h += '<p class="el t r w3" data-fit="24" style="' + box(634, 736, 592, 46) + 'font-size:24px;color:#4BA586;white-space:nowrap">' + esc(d.note) + "</p>";
+      return h;
+    }
+  };
+
   /* قالب تهنئة (A4 عمودي) */
   TPL.greeting = {
     w: 595, h: 842,
@@ -379,6 +468,19 @@
         });
         return;
       }
+      if (def.type === "select") {
+        wrap.innerHTML = '<label for="' + id + '">' + esc(def.label) + '</label><select id="' + id + '">' +
+          def.options.map(function (o) { return '<option value="' + o[0] + '">' + esc(o[1]) + "</option>"; }).join("") + "</select>";
+        formEl.appendChild(wrap);
+        var se = $(id); se.value = d[k] || def.options[0][0];
+        se.addEventListener("change", function () { d[k] = se.value; changed(); });
+        return;
+      }
+      if (def.type === "stats") {
+        buildStats(wrap, d, k, def);
+        formEl.appendChild(wrap);
+        return;
+      }
       var label = '<label for="' + id + '">' + esc(def.label) + "</label>";
       var input = def.type === "textarea" ? '<textarea id="' + id + '"></textarea>'
         : '<input type="' + (def.type === "date" ? "date" : "text") + '" id="' + id + '">';
@@ -388,6 +490,32 @@
       el.value = d[k] || "";
       el.addEventListener("input", function () { d[k] = el.value; changed(); });
     });
+  }
+
+  function buildStats(wrap, d, k, def) {
+    if (!Array.isArray(d[k])) d[k] = [];
+    wrap.innerHTML = "<label>" + esc(def.label) + '</label><div class="stats-rows"></div>' +
+      '<button type="button" class="link stats-add">+ إضافة إحصائية</button><small>' + esc(def.hint) + "</small>";
+    var rowsEl = wrap.querySelector(".stats-rows"), addBtn = wrap.querySelector(".stats-add");
+    function draw() {
+      rowsEl.innerHTML = "";
+      d[k].forEach(function (st, i) {
+        var row = document.createElement("div");
+        row.className = "stat-row";
+        row.innerHTML = '<input type="text" placeholder="التسمية" aria-label="تسمية الإحصائية ' + (i + 1) + '">' +
+          '<input type="text" placeholder="الرقم" dir="ltr" aria-label="رقم الإحصائية ' + (i + 1) + '">' +
+          '<button type="button" class="link" aria-label="حذف">حذف</button>';
+        var ins = row.querySelectorAll("input");
+        ins[0].value = st.l || ""; ins[1].value = st.v || "";
+        ins[0].addEventListener("input", function () { st.l = ins[0].value; changed(); });
+        ins[1].addEventListener("input", function () { st.v = ins[1].value; changed(); });
+        row.querySelector("button").addEventListener("click", function () { d[k].splice(i, 1); draw(); changed(); });
+        rowsEl.appendChild(row);
+      });
+      addBtn.hidden = d[k].length >= 6;
+    }
+    addBtn.addEventListener("click", function () { d[k].push({ l: "", v: "" }); draw(); changed(); });
+    draw();
   }
 
   var saveTimer = null;
@@ -480,7 +608,7 @@
 
     $("resetBtn").addEventListener("click", function () {
       var t = cur();
-      state.data[t.id] = Object.assign({}, t.d);
+      state.data[t.id] = JSON.parse(JSON.stringify(t.d));
       persist(); buildForm(); render();
     });
   }
