@@ -142,15 +142,6 @@ body {
 
 .vsep { position: absolute; width: 0; border-right: 1px solid #BFBFBF; }
 
-.pattern-panel {
-  background-color: var(--teal);
-  background-image: url("assets/ribbon-pattern.png");
-  background-size: 40px 265px; background-repeat: repeat;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; color: #fff;
-}
-.pattern-panel .pp-box { background: var(--teal); padding: 18px 26px; border-radius: 6px; box-shadow: 0 0 0 1px rgba(255,255,255,.15); }
-.pattern-panel .pp-title { font-weight: 500; line-height: 1.3; }
-.pattern-panel .pp-sub { font-weight: 700; color: var(--glow); line-height: 1.15; }
 
 /* greeting template */
 .g-photo { overflow: hidden; border-radius: 0 0 28px 28px; }

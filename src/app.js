@@ -43,8 +43,6 @@
     description: { label: "وصف الفعالية (اختياري)", type: "textarea" },
     body: { label: "نص الإعلان", type: "textarea" },
     contact: { label: "للتواصل والاستفسار (بريد أو رقم)", type: "text" },
-    graphicTitle: { label: "نص المساحة الرسومية", type: "text", hint: "يظهر فوق النمط البصري إن لم تُرفع صورة" },
-    graphicSub: { label: "النص البارز في المساحة الرسومية", type: "text" },
     entity: { label: "سطر التهنئة", type: "text" },
     message: { label: "نص التهنئة", type: "textarea", hint: "ضعي الكلمة بين نجمتين *هكذا* لتظهر باللون الأخضر المضيء" },
     sectionTitle: { label: "العنوان الختامي", type: "text" },
@@ -110,10 +108,8 @@
     },
     {
       id: "national", label: "اليوم الوطني", sub: "قالب تهنئة", tpl: "greeting",
-      fields: ["graphicTitle", "graphicSub", "entity", "message", "sectionTitle", "names", "account"],
+      fields: ["entity", "message", "sectionTitle", "names", "account"],
       d: {
-        graphicTitle: "اليوم الوطني السعودي",
-        graphicSub: "96",
         entity: "تهنئ عمادة البحث العلمي والمكتبات",
         message: "القيادة الرشيدة والشعب السعودي الكريم\nبمناسبة *اليوم الوطني السعودي 96*",
         sectionTitle: "دام عزّك يا وطن",
@@ -123,10 +119,8 @@
     },
     {
       id: "eid", label: "الأعياد", sub: "قالب تهنئة", tpl: "greeting",
-      fields: ["graphicTitle", "graphicSub", "entity", "message", "sectionTitle", "names", "account"],
+      fields: ["entity", "message", "sectionTitle", "names", "account"],
       d: {
-        graphicTitle: "عيد الفطر المبارك",
-        graphicSub: "عيدكم مبارك",
         entity: "تهنئ عمادة البحث العلمي والمكتبات",
         message: "منسوبات الجامعة وطالباتها\nبمناسبة *عيد الفطر المبارك*\nأعاده الله علينا وعليكم بالخير واليمن والبركات",
         sectionTitle: "كل عام وأنتم بخير",
@@ -298,14 +292,6 @@
     }
   };
 
-  function patternPanel(title, sub, scale) {
-    scale = scale || 1;
-    return '<div class="pattern-panel" style="width:100%;height:100%"><div class="pp-box">' +
-      (title ? '<p class="pp-title" style="font-size:' + Math.round(30 * scale) + 'px">' + esc(title) + "</p>" : "") +
-      (sub ? '<p class="pp-sub" style="font-size:' + Math.round((sub.length <= 4 ? 96 : 44) * scale) + 'px">' + esc(sub) + "</p>" : "") +
-      "</div></div>";
-  }
-
   /* قالب إعلان */
   TPL.announce = {
     w: 1270, h: 808,
@@ -333,7 +319,8 @@
     render: function (d) {
       var h = '<div class="el img" style="' + box(0, 0, 595, 842) + '"><img src="' + A.greetingBg + '" alt=""></div>';
       h += '<div class="el g-photo" style="' + box(72, 0, 450, 256) + '">' +
-        (state.graphic ? '<img class="fill cover" src="' + state.graphic + '" alt="">' : patternPanel(d.graphicTitle, d.graphicSub, 0.72)) + "</div>";
+        (state.graphic ? '<img class="fill cover" src="' + state.graphic + '" alt="">'
+          : '<div class="ph-hint" style="font-size:20px;padding:20px 20px 50px">مساحة خاصة لإضافة صورة<br><small style="font-size:13px">لا تظهر هذه العبارة في الملف المُصدَّر</small></div>') + "</div>";
       h += '<div class="el img" style="' + box(156, 235, 283, 56) + '"><img src="' + A.greetingBadge + '" alt=""></div>';
       if (d.entity) h += '<div class="el g-band" style="' + box(59, 324, 476, 48) + '"><p class="t c w4" data-fit="21" style="font-size:21px;white-space:nowrap;max-width:450px">' + esc(d.entity) + "</p></div>";
       var names = lines(d.names);
@@ -501,7 +488,7 @@
   /* ---------- export ---------- */
   function fileName(ext) {
     var t = cur(), d = state.data[t.id];
-    var base = (d.title || d.eventName || d.graphicTitle || t.label || "اعلان").replace(/[\\/:*?"<>|\n]+/g, " ").trim().slice(0, 60);
+    var base = (d.title || d.eventName || t.label || "اعلان").replace(/[\\/:*?"<>|\n]+/g, " ").trim().slice(0, 60);
     return t.label + " - " + base + "." + ext;
   }
 
