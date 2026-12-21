@@ -4,23 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="author" content="سلمى بنت حسن الدوسري">
-<title>قوالب الإعلانات المعتمدة | جامعة الأميرة نورة بنت عبدالرحمن</title>
+<title>القوالب الاتصالية المعتمدة | جامعة الأميرة نورة بنت عبدالرحمن</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <header class="topbar">
   <img src="assets/logo-pnu.png" alt="جامعة الأميرة نورة بنت عبدالرحمن" class="topbar-logo">
   <div>
-    <h1>منصة قوالب الإعلانات المعتمدة</h1>
-    <p>اختاري نوع الإعلان، عبّئي البيانات، ثم صدّري التصميم بصيغة PNG أو PDF. التصميم ثابت ومطابق للهوية البصرية.</p>
+    <h1>منصة القوالب الاتصالية المعتمدة</h1>
+    <p>إعلانات، تقارير، شهادات، توقيع بريد وبطاقة أعمال. اختاري القالب، عبّئي البيانات، ثم صدّري بصيغة PNG أو PDF. التصميم ثابت ومطابق للهوية البصرية.</p>
   </div>
 </header>
 
 <main class="layout">
   <aside class="panel" aria-label="بيانات الإعلان">
     <section class="block">
-      <h2>١. نوع الإعلان</h2>
-      <div class="types" id="types" role="radiogroup" aria-label="نوع الإعلان"></div>
+      <h2>١. نوع القالب</h2>
+      <div class="types" id="types" role="radiogroup" aria-label="نوع القالب"></div>
     </section>
 
     <section class="block">
@@ -28,9 +28,13 @@
       <form id="fields" autocomplete="off" onsubmit="return false"></form>
     </section>
 
-    <section class="block">
+    <section class="block" id="signatureNote">
+      <p class="notice">بعد التحميل: افتحي Outlook ← الإعدادات ← التوقيع، ثم أدرجي صورة التوقيع (PNG) واضبطي عرضها على 510 بكسل تقريباً.</p>
+    </section>
+
+    <section class="block" id="assetsBlock">
       <h2>٣. الشعارات والباركود</h2>
-      <div class="field">
+      <div class="field" id="fLogo">
         <label for="mainLogo">شعار الجهة (أعلى اليمين)</label>
         <select id="mainLogo">
           <option value="deanship" selected>شعار عمادة البحث العلمي والمكتبات</option>
@@ -40,14 +44,14 @@
         <input type="file" id="mainLogoFile" accept="image/*" hidden>
         <small>يُرفع شعار الجهة المعتمد بنفس مقاس شعار الجامعة (خلفية شفافة).</small>
       </div>
-      <div class="field">
+      <div class="field" id="fExtra">
         <label for="extraLogoFile">شعار إضافي لجهة مشاركة (اختياري)</label>
         <div class="row">
           <input type="file" id="extraLogoFile" accept="image/*">
           <button type="button" class="link" id="extraLogoClear">إزالة</button>
         </div>
       </div>
-      <div class="field">
+      <div class="field" id="fQr">
         <label for="qrLink">رابط التسجيل / الباركود (اختياري)</label>
         <input type="url" id="qrLink" dir="ltr" placeholder="https://forms.pnu.edu.sa/...">
         <small>يُولَّد الباركود تلقائياً من الرابط، أو ارفعي صورة باركود جاهزة:</small>
@@ -64,7 +68,7 @@
         </div>
         <small>يُفضّل صورة عالية الجودة تدعم موضوع الإعلان.</small>
       </div>
-      <div class="field">
+      <div class="field" id="fBar">
         <label>لون الشريط فوق التذييل (حسب لون الجهة)</label>
         <div class="swatches" id="barColors"></div>
       </div>

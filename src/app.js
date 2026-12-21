@@ -1,18 +1,23 @@
 /* منصة قوالب الإعلانات المعتمدة — جامعة الأميرة نورة بنت عبدالرحمن
  * All positions/sizes below are taken from the approved PowerPoint templates
- * (قوالب الدعوة والاعلان والورش.pptx — 1270×808 pt, and قالب تهنئة — 595×842 pt).
+ * قوالب الدعوة والاعلان والورش.pptx (1270×808 pt)، قالب شهادة.pptx (780×540)،
+ * توقيع بريد.pptx (510×170)، بطاقة أعمال.pptx (255×142)، والعروض التقديمية (أسلوب الرسوم البيانية).
  * One CSS pixel on the stage = one point of the original template. */
 (function () {
   "use strict";
 
   var A = {
     logo: { pnu: "assets/logo-pnu.png", deanship: "assets/logo-deanship.png" },
-    logoTight: { pnu: "assets/logo-pnu-tight.png", deanship: "assets/logo-deanship-tight.png" },
     footer: "assets/footer.png",
     ribbonAnnounce: "assets/ribbon-announce.png",
     ribbonInvite: "assets/ribbon-invite.png",
-    greetingBg: "assets/greeting-bg.jpg",
-    greetingBadge: "assets/greeting-badge.png",
+    certPattern: "assets/cert/pattern.png",
+    sigBg: { ar: "assets/signature/bg-1.png", en: "assets/signature/bg-2.png", dept: "assets/signature/bg-3.png" },
+    card: {
+      logo: "assets/card/logo-white.png", loc: "assets/card/loc-white.png",
+      mailW: "assets/card/mail-white.png", phoneW: "assets/card/phone-white.png",
+      mailT: "assets/card/mail-teal.png", phoneT: "assets/card/phone-teal.png"
+    },
     i: {
       wDate: "assets/icons/w-date.png", wLoc: "assets/icons/w-loc.png", wTime: "assets/icons/w-time.png",
       wFee: "assets/icons/w-fee.png", wSeats: "assets/icons/w-seats.png",
@@ -43,11 +48,24 @@
     description: { label: "وصف الفعالية (اختياري)", type: "textarea" },
     body: { label: "نص الإعلان", type: "textarea" },
     contact: { label: "للتواصل والاستفسار (بريد أو رقم)", type: "text" },
-    entity: { label: "سطر التهنئة", type: "text" },
-    message: { label: "نص التهنئة", type: "textarea", hint: "ضعي الكلمة بين نجمتين *هكذا* لتظهر باللون الأخضر المضيء" },
-    sectionTitle: { label: "العنوان الختامي", type: "text" },
-    names: { label: "الأسماء (اختياري، اسم في كل سطر)", type: "textarea" },
-    account: { label: "حساب الجهة", type: "text" },
+    certTitle: { label: "عنوان الشهادة", type: "text" },
+    issuer: { label: "السطر الأول (الجهة)", type: "text" },
+    recipient: { label: "الاسم البارز", type: "text", hint: "مثال: الطالبة / نورة محمد" },
+    certBody: { label: "نص الشهادة", type: "textarea" },
+    signTitle: { label: "صفة الموقِّعة", type: "text" },
+    signName: { label: "اسم الموقِّعة", type: "text" },
+    bulk: { label: "إصدار شهادات متعددة (اختياري، اسم في كل سطر)", type: "textarea", hint: "كل سطر يحل محل الاسم البارز، ويُصدَّر ملف PDF واحد فيه شهادة لكل اسم" },
+    sigStyle: { label: "نموذج التوقيع", type: "select", options: [["ar", "عربي (الاسم والمسمى)"], ["en", "إنجليزي (Name & Position)"], ["dept", "الإدارة / القسم (عربي وإنجليزي)"]] },
+    nameAr: { label: "الاسم الثلاثي", type: "text" },
+    titleAr: { label: "المسمى الوظيفي", type: "text" },
+    deptAr: { label: "الإدارة - القسم", type: "text" },
+    nameEn: { label: "Full name", type: "text", ltr: true },
+    titleEn: { label: "Position / Job title", type: "text", ltr: true },
+    deptEn: { label: "Administration - Department", type: "text", ltr: true },
+    phone: { label: "رقم الهاتف", type: "text", ltr: true },
+    email: { label: "البريد الإلكتروني", type: "text", ltr: true },
+    address: { label: "العنوان", type: "text", ltr: true },
+    cardStyle: { label: "نموذج الوجه الخلفي", type: "select", options: [["teal", "نصف سفلي أخضر مزرق"], ["white", "خلفية بيضاء مع شريط سفلي"]] },
     period: { label: "الفترة / التاريخ (اختياري)", type: "text" },
     summary: { label: "ملخص التقرير (اختياري)", type: "textarea" },
     chartTitle: { label: "عنوان الرسم البياني", type: "text" },
@@ -55,10 +73,12 @@
     stats: { label: "الإحصائيات (حتى 6)", type: "stats", hint: "يمكن إضافة رمز بعد الرقم مثل % أو +" }
   };
 
-  /* ---------- announcement types ---------- */
+  /* ---------- types ---------- */
+  var CERT_FIELDS = ["certTitle", "issuer", "recipient", "certBody", "signTitle", "signName", "bulk"];
+  var GROUPS = [["ann", "الإعلانات والتقارير"], ["cert", "الشهادات"], ["id", "التوقيع وبطاقة الأعمال"]];
   var TYPES = [
     {
-      id: "workshop", label: "ورشة عمل", sub: "قالب ورشة", tpl: "workshop",
+      id: "workshop", label: "ورشة عمل", sub: "قالب ورشة", tpl: "workshop", group: "ann",
       fields: ["intro", "title", "presenter", "presenterInfo", "axesTitle", "axes", "date", "dateText", "time", "location", "fees", "seats", "note"],
       d: {
         intro: "تقيم عمادة البحث العلمي والمكتبات ورشة عمل بعنوان",
@@ -74,7 +94,7 @@
       }
     },
     {
-      id: "dialogue", label: "جلسة حوارية", sub: "قالب ورشة", tpl: "workshop",
+      id: "dialogue", label: "جلسة حوارية", sub: "قالب ورشة", tpl: "workshop", group: "ann",
       fields: ["intro", "title", "presenter", "presenterInfo", "axesTitle", "axes", "date", "dateText", "time", "location", "fees", "seats", "note"],
       d: {
         intro: "تنظم عمادة البحث العلمي والمكتبات جلسة حوارية بعنوان",
@@ -90,7 +110,7 @@
       }
     },
     {
-      id: "event", label: "فعالية", sub: "قالب دعوة", tpl: "invite",
+      id: "event", label: "فعالية", sub: "قالب دعوة", tpl: "invite", group: "ann",
       fields: ["invite", "eventName", "description", "date", "dateText", "time", "location", "note"],
       d: {
         invite: "يسر عمادة البحث العلمي والمكتبات دعوتكم لحضور",
@@ -102,7 +122,7 @@
       }
     },
     {
-      id: "announce", label: "إعلان عام", sub: "قالب إعلان", tpl: "announce",
+      id: "announce", label: "إعلان عام", sub: "قالب إعلان", tpl: "announce", group: "ann",
       fields: ["title", "body", "contact", "note"],
       d: {
         title: "عنوان الإعلان",
@@ -112,18 +132,7 @@
       }
     },
     {
-      id: "national", label: "اليوم الوطني", sub: "قالب تهنئة", tpl: "greeting",
-      fields: ["entity", "message", "sectionTitle", "names", "account"],
-      d: {
-        entity: "تهنئ عمادة البحث العلمي والمكتبات",
-        message: "القيادة الرشيدة والشعب السعودي الكريم\nبمناسبة *اليوم الوطني السعودي 96*",
-        sectionTitle: "دام عزّك يا وطن",
-        names: "",
-        account: "_pnu_ksa"
-      }
-    },
-    {
-      id: "report", label: "تقرير وإحصائيات", sub: "قالب تقرير", tpl: "report",
+      id: "report", label: "تقرير وإحصائيات", sub: "قالب تقرير", tpl: "report", group: "ann",
       fields: ["title", "period", "summary", "stats", "chartType", "chartTitle", "note"],
       d: {
         title: "التقرير الربعي لعمادة البحث العلمي والمكتبات",
@@ -141,14 +150,102 @@
       }
     },
     {
-      id: "eid", label: "الأعياد", sub: "قالب تهنئة", tpl: "greeting",
-      fields: ["entity", "message", "sectionTitle", "names", "account"],
+      id: "national", label: "اليوم الوطني", sub: "قالب تهنئة (شهادة)", tpl: "cert", group: "ann",
+      fields: ["issuer", "recipient", "certBody", "signTitle", "signName"],
       d: {
-        entity: "تهنئ عمادة البحث العلمي والمكتبات",
-        message: "منسوبات الجامعة وطالباتها\nبمناسبة *عيد الفطر المبارك*\nأعاده الله علينا وعليكم بالخير واليمن والبركات",
-        sectionTitle: "كل عام وأنتم بخير",
-        names: "",
-        account: "_pnu_ksa"
+        certTitle: "تهنئة",
+        issuer: "تهنئ عمادة البحث العلمي والمكتبات بجامعة الأميرة نورة بنت عبدالرحمن",
+        recipient: "القيادة الرشيدة والشعب السعودي الكريم",
+        certBody: "بمناسبة اليوم الوطني السعودي 96\nدام عزّك يا وطن",
+        signTitle: "عميدة البحث العلمي والمكتبات",
+        signName: "",
+        bulk: ""
+      }
+    },
+    {
+      id: "eid", label: "الأعياد", sub: "قالب تهنئة (شهادة)", tpl: "cert", group: "ann",
+      fields: ["issuer", "recipient", "certBody", "signTitle", "signName"],
+      d: {
+        certTitle: "تهنئة",
+        issuer: "تهنئ عمادة البحث العلمي والمكتبات بجامعة الأميرة نورة بنت عبدالرحمن",
+        recipient: "منسوبات الجامعة وطالباتها",
+        certBody: "بمناسبة عيد الفطر المبارك\nأعاده الله علينا وعليكم بالخير واليمن والبركات",
+        signTitle: "عميدة البحث العلمي والمكتبات",
+        signName: "",
+        bulk: ""
+      }
+    },
+    {
+      id: "c-thanks", label: "شكر وتقدير", sub: "قالب شهادة", tpl: "cert", group: "cert",
+      fields: CERT_FIELDS,
+      d: {
+        certTitle: "شهادة شكر وتقدير",
+        issuer: "تتقدم عمادة البحث العلمي والمكتبات",
+        recipient: "للطالبة / اسم الطالبة",
+        certBody: "بوافر الشكر والتقدير لما بذلته من جهد في (ــــــــ)\nمتمنين لها دوام التوفيق والنجاح",
+        signTitle: "عميدة البحث العلمي والمكتبات",
+        signName: "د. (ــــــــ)",
+        bulk: ""
+      }
+    },
+    {
+      id: "c-attend", label: "شهادة حضور", sub: "قالب شهادة", tpl: "cert", group: "cert",
+      fields: CERT_FIELDS,
+      d: {
+        certTitle: "شهادة حضور",
+        issuer: "تشهد عمادة البحث العلمي والمكتبات بجامعة الأميرة نورة بنت عبدالرحمن بأن",
+        recipient: "الطالبة / اسم الطالبة",
+        certBody: "قد حضرت (ــــــــ) خلال الفصل الدراسي الثاني للعام (ــــ) وبناءً عليه تم منحها هذه الشهادة\nسائلين الله لها دوام التوفيق والنجاح",
+        signTitle: "عميدة البحث العلمي والمكتبات",
+        signName: "د. (ــــــــ)",
+        bulk: ""
+      }
+    },
+    {
+      id: "c-volunteer", label: "شهادة تطوع", sub: "قالب شهادة", tpl: "cert", group: "cert",
+      fields: CERT_FIELDS,
+      d: {
+        certTitle: "شهادة تطوع",
+        issuer: "تشهد عمادة البحث العلمي والمكتبات بجامعة الأميرة نورة بنت عبدالرحمن بأن",
+        recipient: "الطالبة / اسم الطالبة",
+        certBody: "قد ساهمت في (العمل التطوعي) يوم (ــــ) التاريخ (ــــ)هـ الموافق (ــــ)م\nبواقع (ــ) ساعة تطوعية، وبناءً عليه مُنحت هذه الشهادة",
+        signTitle: "عميدة البحث العلمي والمكتبات",
+        signName: "د. (ــــــــ)",
+        bulk: ""
+      }
+    },
+    {
+      id: "c-congrats", label: "شهادة تهنئة", sub: "قالب شهادة", tpl: "cert", group: "cert",
+      fields: CERT_FIELDS,
+      d: {
+        certTitle: "تهنئة",
+        issuer: "تهنئ عمادة البحث العلمي والمكتبات بجامعة الأميرة نورة بنت عبدالرحمن",
+        recipient: "الطالبة / اسم الطالبة",
+        certBody: "لـ (ــــــــ)\nمتمنين لها دوام التوفيق والنجاح",
+        signTitle: "عميدة البحث العلمي والمكتبات",
+        signName: "د. (ــــــــ)",
+        bulk: ""
+      }
+    },
+    {
+      id: "signature", label: "توقيع البريد", sub: "قالب توقيع بريد", tpl: "signature", group: "id",
+      fields: ["sigStyle", "nameAr", "titleAr", "deptAr", "nameEn", "titleEn", "deptEn", "phone"],
+      d: {
+        sigStyle: "ar",
+        nameAr: "الاسم الثلاثي هنا", titleAr: "المسمى الوظيفي", deptAr: "عمادة البحث العلمي والمكتبات",
+        nameEn: "Full Name Here", titleEn: "Position", deptEn: "Deanship of Scientific Research and Libraries",
+        phone: "(+966) 11 820 0000"
+      }
+    },
+    {
+      id: "card", label: "بطاقة أعمال", sub: "قالب بطاقة أعمال", tpl: "card", group: "id",
+      fields: ["cardStyle", "nameAr", "titleAr", "nameEn", "titleEn", "email", "phone", "address"],
+      d: {
+        cardStyle: "teal",
+        nameAr: "الاسم الثلاثي هنا", titleAr: "المسمى الوظيفي",
+        nameEn: "Full Name Here", titleEn: "Job Title",
+        email: "name@pnu.edu.sa", phone: "(+966) 11 820 0000",
+        address: "Kingdom of Saudi Arabia, Riyadh - King Khalid International Airport Rd."
       }
     }
   ];
@@ -187,7 +284,6 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
-  function hl(s) { return esc(s).replace(/\*([^*]+)\*/g, '<span class="hl">$1</span>'); }
   function box(x, y, w, h) { return "left:" + x + "px;top:" + y + "px;width:" + w + "px;height:" + h + "px;"; }
   function lines(s) { return String(s || "").split(/\n+/).map(function (l) { return l.trim(); }).filter(Boolean); }
 
@@ -402,31 +498,76 @@
     }
   };
 
-  /* قالب تهنئة (A4 عمودي) */
-  TPL.greeting = {
-    w: 595, h: 842,
+  /* قالب شهادة (780×540) — also used for اليوم الوطني / الأعياد (layout «تهنئة») */
+  TPL.cert = {
+    w: 780, h: 540,
     render: function (d) {
-      var h = '<div class="el img" style="' + box(0, 0, 595, 842) + '"><img src="' + A.greetingBg + '" alt=""></div>';
-      h += '<div class="el g-photo" style="' + box(72, 0, 450, 256) + '">' +
-        (state.graphic ? '<img class="fill cover" src="' + state.graphic + '" alt="">'
-          : '<div class="ph-hint" style="font-size:20px;padding:20px 20px 50px">مساحة خاصة لإضافة صورة<br><small style="font-size:13px">لا تظهر هذه العبارة في الملف المُصدَّر</small></div>') + "</div>";
-      h += '<div class="el img" style="' + box(156, 235, 283, 56) + '"><img src="' + A.greetingBadge + '" alt=""></div>';
-      if (d.entity) h += '<div class="el g-band" style="' + box(59, 324, 476, 48) + '"><p class="t c w4" data-fit="21" style="font-size:21px;white-space:nowrap;max-width:450px">' + esc(d.entity) + "</p></div>";
-      var names = lines(d.names);
-      var msgH = names.length ? 120 : 170;
-      h += '<div class="el vcenter" style="' + box(55, 388, 485, msgH) + '"><p class="t c w4" data-fit="22" style="font-size:22px;color:#fff;line-height:1.65;max-height:' + msgH + 'px">' + hl(d.message) + "</p></div>";
-      if (names.length) {
-        if (d.sectionTitle) h += '<div class="el g-sec w5" style="' + box(72, 526, 445, 32) + 'font-size:20px"><span>' + esc(d.sectionTitle) + "</span></div>";
-        h += '<div class="el g-names w4" style="' + box(72, 570, 450, 160) + '">' + names.map(function (n) { return "<span>" + esc(n) + "</span>"; }).join("") + "</div>";
-      } else if (d.sectionTitle) {
-        h += '<div class="el g-sec w5" style="' + box(72, 590, 445, 50) + 'font-size:28px"><span>' + esc(d.sectionTitle) + "</span></div>";
-      }
-      /* footer: white entity logo, rule with diamonds, account */
-      h += '<div class="el img" style="' + box(400, 772, 125, 44) + '"><img class="contain white-logo" style="object-position:right center" src="' + logoSrc(true) + '" alt=""></div>';
-      h += '<div class="el g-foot-line" style="' + box(96, 797, 300, 1) + '"></div>';
-      h += '<div class="el g-diamond" style="left:395px;top:794px"></div><div class="el g-diamond" style="left:88px;top:794px"></div>';
-      if (d.account) h += '<p class="el w3" dir="ltr" style="' + box(14, 788, 70, 18) + 'font-size:10px;color:#fff;text-align:left;white-space:nowrap">&#120143; ' + esc(d.account) + "</p>";
+      var h = '<div class="el img" style="' + box(24, 6, 127, 127) + '"><img src="' + A.certPattern + '" alt=""></div>';
+      h += '<div class="el img" style="' + box(545, -18, 234, 143) + '"><img class="contain" src="' + logoSrc() + '" alt=""></div>';
+      h += '<div class="el" style="' + box(0, 519, 780, 21) + 'background:#007882"></div>';
+      h += '<div class="el" style="' + box(531, 513, 248, 6) + 'background:#00D273"></div>';
+      h += '<p class="el t c w5" data-fit="31" style="' + box(150, 120, 480, 54) + 'font-size:31px;color:#00D273;white-space:nowrap">' + esc(d.certTitle) + "</p>";
+      if (d.issuer) h += '<div class="el vcenter" style="' + box(70, 196, 640, 52) + '"><p class="t c w4" data-fit="18" style="font-size:18px;color:#007882;max-height:52px">' + esc(d.issuer) + "</p></div>";
+      if (d.recipient) h += '<p class="el t c w7" data-fit="22" style="' + box(70, 258, 640, 44) + 'font-size:22px;color:#00D273;white-space:nowrap">' + esc(d.recipient) + "</p>";
+      if (d.certBody) h += '<p class="el t c w4" data-fit="18" style="' + box(51, 314, 676, 96) + 'font-size:18px;color:#007882;line-height:1.55">' + esc(d.certBody) + "</p>";
+      if (d.signTitle || d.signName) h += '<div class="el c" style="' + box(16, 422, 240, 80) + 'font-size:13px;line-height:1.5">' +
+        '<p class="w5">' + esc(d.signTitle) + '</p><p class="w4" style="margin-top:14px">' + esc(d.signName) + "</p></div>";
+      h += '<p class="el c w5" style="' + box(622, 423, 105, 21) + 'font-size:12px">الختم</p>';
       return h;
+    }
+  };
+
+  /* قالب توقيع بريد (510×170) */
+  TPL.signature = {
+    w: 510, h: 170,
+    render: function (d) {
+      var v = A.sigBg[d.sigStyle] ? d.sigStyle : "ar";
+      var h = '<div class="el img" style="' + box(0, 0, 510, 170) + '"><img src="' + A.sigBg[v] + '" alt=""></div>';
+      var ph = '<p class="el w4" dir="ltr" style="BOX;font-size:11px;white-space:nowrap;text-align:right">' + esc(d.phone) + "</p>";
+      if (v === "ar") {
+        h += '<p class="el t r w5" data-fit="14" style="' + box(102, 33, 170, 24) + 'font-size:14px;color:#00747E;white-space:nowrap">' + esc(d.nameAr) + "</p>";
+        h += '<p class="el t r w4" data-fit="11" style="' + box(102, 55, 170, 18) + 'font-size:11px;white-space:nowrap">' + esc(d.titleAr) + "</p>";
+        h += '<p class="el t r w4" data-fit="11" style="' + box(102, 72, 170, 18) + 'font-size:11px;white-space:nowrap">' + esc(d.deptAr) + "</p>";
+        h += ph.replace("BOX", box(130, 106, 126, 18));
+      } else if (v === "en") {
+        h += '<p class="el t w5" dir="ltr" data-fit="14" style="' + box(241, 36, 190, 24) + 'font-size:14px;color:#00747E;white-space:nowrap;text-align:left">' + esc(d.nameEn) + "</p>";
+        h += '<p class="el t w4" dir="ltr" data-fit="11" style="' + box(241, 58, 190, 18) + 'font-size:11px;white-space:nowrap;text-align:left">' + esc(d.titleEn) + "</p>";
+        h += '<p class="el t w4" dir="ltr" data-fit="11" style="' + box(241, 74, 190, 18) + 'font-size:11px;white-space:nowrap;text-align:left">' + esc(d.deptEn) + "</p>";
+        h += ph.replace("BOX", box(258, 105, 126, 18)).replace("text-align:right", "text-align:left");
+      } else {
+        h += '<p class="el t r w4" data-fit="11.5" style="' + box(170, 33, 116, 38) + 'font-size:11.5px;color:#00747E;line-height:1.3">' + esc(d.deptAr) + "</p>";
+        h += '<p class="el t r w4" dir="ltr" data-fit="11.5" style="' + box(170, 74, 116, 38) + 'font-size:11.5px;color:#00747E;line-height:1.3;text-align:right">' + esc(d.deptEn) + "</p>";
+        h += ph.replace("BOX", box(14, 113, 126, 18));
+      }
+      return h;
+    }
+  };
+
+  /* قالب بطاقة أعمال (255×142، وجهان) */
+  var CARD_H = 142, CARD_GAP = 16;
+  TPL.card = {
+    w: 255, h: CARD_H * 2 + CARD_GAP, pages: [[0, CARD_H], [CARD_H + CARD_GAP, CARD_H]],
+    render: function (d) {
+      var logo = state.mainLogo === "pnu" ? A.card.logo : logoSrc();
+      var front = '<div class="el" style="' + box(0, 0, 255, 142) + 'background:#007580"></div>' +
+        '<div class="el img" style="' + box(64, 32, 126, 77) + '"><img class="contain' + (state.mainLogo === "pnu" ? "" : " white-logo") + '" src="' + logo + '" alt=""></div>';
+      var teal = d.cardStyle !== "white";
+      var back = "";
+      back += teal ? '<div class="el" style="' + box(0, 64, 255, 78) + 'background:#00747E"></div>'
+                   : '<div class="el" style="' + box(0, 122, 255, 20) + 'background:#00747E"></div>';
+      back += '<p class="el t r w5" data-fit="9" style="' + box(128, 10, 120, 14) + 'font-size:9px;color:#007580;white-space:nowrap">' + esc(d.nameAr) + "</p>";
+      back += '<p class="el t r w5" data-fit="7" style="' + box(128, 25, 120, 12) + 'font-size:7px;color:#8C8C8C;white-space:nowrap">' + esc(d.titleAr) + "</p>";
+      back += '<p class="el t w5" dir="ltr" data-fit="9" style="' + box(7, 10, 118, 14) + 'font-size:9px;color:#007580;white-space:nowrap;text-align:left">' + esc(d.nameEn) + "</p>";
+      back += '<p class="el t w5" dir="ltr" data-fit="7" style="' + box(7, 25, 118, 12) + 'font-size:7px;color:#8C8C8C;white-space:nowrap;text-align:left">' + esc(d.titleEn) + "</p>";
+      var col = teal ? "#fff" : "#00747E";
+      if (d.email) back += '<div class="el img" style="' + box(8, 87, 10, 7) + '"><img class="contain" src="' + (teal ? A.card.mailW : A.card.mailT) + '" alt=""></div>' +
+        '<p class="el w4" dir="ltr" style="' + box(22, 85, 200, 11) + 'font-size:7px;color:' + col + ';white-space:nowrap;text-align:left">' + esc(d.email) + "</p>";
+      if (d.phone) back += '<div class="el img" style="' + box(9, 103, 9, 9) + '"><img class="contain" src="' + (teal ? A.card.phoneW : A.card.phoneT) + '" alt=""></div>' +
+        '<p class="el w4" dir="ltr" style="' + box(22, 102, 200, 11) + 'font-size:7px;color:' + col + ';white-space:nowrap;text-align:left">' + esc(d.phone) + "</p>";
+      if (d.address) back += '<div class="el img" style="' + box(10, 126, 7, 10) + '"><img class="contain" src="' + A.card.loc + '" alt=""></div>' +
+        '<p class="el t w4" dir="ltr" data-fit="6.5" style="' + box(21, 125, 228, 11) + 'font-size:6.5px;color:#fff;white-space:nowrap;text-align:left">' + esc(d.address) + "</p>";
+      return '<div class="page" style="' + box(0, 0, 255, CARD_H) + '">' + front + "</div>" +
+        '<div class="page" style="' + box(0, CARD_H + CARD_GAP, 255, CARD_H) + '">' + back + "</div>";
     }
   };
 
@@ -434,19 +575,32 @@
   var $ = function (id) { return document.getElementById(id); };
   var typesEl = $("types"), formEl = $("fields"), stage = $("stage"), statusEl = $("status");
 
+  /* which options of section ٣ each template uses */
+  var UI = {
+    workshop: ["fLogo", "fExtra", "fQr", "fBar"], invite: ["fLogo", "fExtra", "fQr", "fBar"],
+    report: ["fLogo", "fExtra", "fQr", "fBar"], announce: ["fLogo", "fExtra", "fQr", "imageField", "fBar"],
+    cert: ["fLogo"], card: ["fLogo"], signature: []
+  };
+
   function buildTypes() {
     typesEl.innerHTML = "";
-    TYPES.forEach(function (t) {
-      var b = document.createElement("button");
-      b.type = "button"; b.className = "type-btn"; b.setAttribute("role", "radio");
-      b.setAttribute("aria-checked", String(t.id === state.type));
-      b.innerHTML = esc(t.label) + "<small>" + esc(t.sub) + "</small>";
-      b.addEventListener("click", function () { state.type = t.id; persist(); buildTypes(); buildForm(); render(); });
-      typesEl.appendChild(b);
+    GROUPS.forEach(function (g) {
+      var head = document.createElement("p");
+      head.className = "type-group"; head.textContent = g[1];
+      typesEl.appendChild(head);
+      TYPES.filter(function (t) { return t.group === g[0]; }).forEach(function (t) {
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "type-btn"; b.setAttribute("role", "radio");
+        b.setAttribute("aria-checked", String(t.id === state.type));
+        b.innerHTML = esc(t.label) + "<small>" + esc(t.sub) + "</small>";
+        b.addEventListener("click", function () { state.type = t.id; persist(); buildTypes(); buildForm(); render(); });
+        typesEl.appendChild(b);
+      });
     });
-    var tpl = cur().tpl;
-    $("imageField").classList.toggle("hide", !(tpl === "announce" || tpl === "greeting"));
-    document.querySelector("#barColors").closest(".field").classList.toggle("hide", tpl === "greeting");
+    var show = UI[cur().tpl] || [];
+    ["fLogo", "fExtra", "fQr", "imageField", "fBar"].forEach(function (id) { $(id).classList.toggle("hide", show.indexOf(id) < 0); });
+    $("assetsBlock").classList.toggle("hide", show.length === 0);
+    $("signatureNote").classList.toggle("hide", cur().tpl !== "signature");
   }
 
   /* ---------- UI: form ---------- */
@@ -483,7 +637,7 @@
       }
       var label = '<label for="' + id + '">' + esc(def.label) + "</label>";
       var input = def.type === "textarea" ? '<textarea id="' + id + '"></textarea>'
-        : '<input type="' + (def.type === "date" ? "date" : "text") + '" id="' + id + '">';
+        : '<input type="' + (def.type === "date" ? "date" : "text") + '" id="' + id + '"' + (def.ltr ? ' dir="ltr"' : "") + ">";
       wrap.innerHTML = label + input + (def.hint ? "<small>" + esc(def.hint) + "</small>" : "");
       formEl.appendChild(wrap);
       var el = $(id);
@@ -529,7 +683,7 @@
   function fitAll() {
     var els = stage.querySelectorAll("[data-fit]");
     for (var i = 0; i < els.length; i++) {
-      var el = els[i], size = parseFloat(el.getAttribute("data-fit")), min = Math.max(10, size * 0.5);
+      var el = els[i], size = parseFloat(el.getAttribute("data-fit")), min = Math.max(5, size * 0.5);
       el.style.fontSize = size + "px";
       var guard = 0;
       var tooBig = function () {
@@ -557,6 +711,7 @@
     var t = cur(), tpl = TPL[t.tpl];
     stage.style.width = tpl.w + "px";
     stage.style.height = tpl.h + "px";
+    stage.classList.toggle("multi", !!tpl.pages);
     stage.innerHTML = tpl.render(state.data[t.id]);
     $("sizeHint").textContent = "المقاس مطابق للقالب المعتمد (" + tpl.w + " × " + tpl.h + ")";
     fitAll();
@@ -616,23 +771,56 @@
   /* ---------- export ---------- */
   function fileName(ext) {
     var t = cur(), d = state.data[t.id];
-    var base = (d.title || d.eventName || t.label || "اعلان").replace(/[\\/:*?"<>|\n]+/g, " ").trim().slice(0, 60);
+    var base = (d.title || d.eventName || d.nameAr || (t.tpl === "cert" ? d.recipient : "") || t.label || "اعلان").replace(/[\\/:*?"<>|\n]+/g, " ").trim().slice(0, 60);
     return t.label + " - " + base + "." + ext;
   }
 
-  function snapshot() {
+  function pixelRatio(w) { return w >= 1000 ? 2.5 : w >= 700 ? 4 : w >= 400 ? 3 : 8; }
+
+  /* node defaults to the whole stage; w/h are its size in template points */
+  function snapshot(node, w, h) {
     var tpl = TPL[cur().tpl];
-    var ratio = tpl.w > 1000 ? 2.5 : 3.4;
+    node = node || stage; w = w || tpl.w; h = h || tpl.h;
     var opts = {
-      width: tpl.w, height: tpl.h, pixelRatio: ratio, cacheBust: false,
+      width: w, height: h, pixelRatio: pixelRatio(tpl.w), cacheBust: false,
       filter: function (n) { return !(n.classList && n.classList.contains("ph-hint")); },
-      style: { transform: "none", position: "relative", top: "0", left: "0", boxShadow: "none" }
+      style: { transform: "none", position: "relative", top: "0", left: "0", right: "auto", bottom: "auto", boxShadow: "none", margin: "0" }
     };
-    if (document.fonts && document.fonts.ready) {
-      return document.fonts.ready.then(function () { return window.htmlToImage.toPng(stage, opts); })
-        .then(function () { return window.htmlToImage.toPng(stage, opts); }); /* second pass: Safari needs warm images/fonts */
+    var ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    return ready.then(function () { return window.htmlToImage.toPng(node, opts); })
+      .then(function () { return window.htmlToImage.toPng(node, opts); }); /* second pass: Safari needs warm images/fonts */
+  }
+
+  /* every PDF page as [dataUrl, w, h] — card faces, or one certificate per name */
+  function pdfPages() {
+    var t = cur(), tpl = TPL[t.tpl], d = state.data[t.id];
+    if (tpl.pages) {
+      /* each face is copied into its own off-screen stage, then captured */
+      var nodes = stage.querySelectorAll(".page"), out = [], i = 0;
+      var next = function () {
+        if (i >= nodes.length) return Promise.resolve(out);
+        var ph = tpl.pages[i][1], tmp = document.createElement("div");
+        tmp.className = "stage";
+        tmp.style.cssText = "position:fixed;left:-10000px;top:0;width:" + tpl.w + "px;height:" + ph + "px";
+        tmp.innerHTML = nodes[i].innerHTML;
+        document.body.appendChild(tmp);
+        return snapshot(tmp, tpl.w, ph).then(function (u) {
+          tmp.remove(); out.push([u, tpl.w, ph]); i++; return next();
+        }, function (e) { tmp.remove(); throw e; });
+      };
+      return next();
     }
-    return window.htmlToImage.toPng(stage, opts);
+    var names = t.fields.indexOf("bulk") >= 0 ? lines(d.bulk) : [];
+    if (!names.length) return snapshot().then(function (u) { return [[u, tpl.w, tpl.h]]; });
+    var res = [], k = 0, original = d.recipient;
+    var step = function () {
+      if (k >= names.length) { d.recipient = original; render(); return Promise.resolve(res); }
+      d.recipient = names[k];
+      render();
+      busy(true, "جارٍ تجهيز الشهادة " + (k + 1) + " من " + names.length + "…");
+      return snapshot().then(function (u) { res.push([u, tpl.w, tpl.h]); k++; return step(); });
+    };
+    return step().catch(function (e) { d.recipient = original; render(); throw e; });
   }
 
   function download(url, name) {
@@ -656,11 +844,14 @@
 
   $("exportPdf").addEventListener("click", function () {
     busy(true, "جارٍ تجهيز ملف PDF…");
-    var tpl = TPL[cur().tpl];
-    snapshot().then(function (url) {
-      var jsPDF = window.jspdf.jsPDF;
-      var doc = new jsPDF({ orientation: tpl.w > tpl.h ? "landscape" : "portrait", unit: "pt", format: [tpl.w, tpl.h], compress: true });
-      doc.addImage(url, "PNG", 0, 0, tpl.w, tpl.h, undefined, "FAST");
+    pdfPages().then(function (pages) {
+      var jsPDF = window.jspdf.jsPDF, doc = null;
+      pages.forEach(function (p) {
+        var o = p[1] > p[2] ? "landscape" : "portrait";
+        if (!doc) doc = new jsPDF({ orientation: o, unit: "pt", format: [p[1], p[2]], compress: true });
+        else doc.addPage([p[1], p[2]], o);
+        doc.addImage(p[0], "PNG", 0, 0, p[1], p[2], undefined, "FAST");
+      });
       doc.save(fileName("pdf"));
       busy(false, "تم تحميل ملف PDF.");
     }).catch(function (e) { console.error(e); busy(false, "تعذر التصدير، حاولي مرة أخرى."); });

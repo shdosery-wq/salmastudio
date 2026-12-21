@@ -130,7 +130,6 @@ body {
 .w3 { font-weight: 300; } .w4 { font-weight: 400; } .w5 { font-weight: 500; } .w7 { font-weight: 700; }
 .vcenter { display: flex; flex-direction: column; justify-content: center; }
 .hide { display: none !important; }
-.hl { color: var(--glow); }
 
 .qr { background: #fff; display: flex; align-items: center; justify-content: center; }
 .qr img, .qr svg { width: 100%; height: 100%; object-fit: contain; }
@@ -143,16 +142,6 @@ body {
 .vsep { position: absolute; width: 0; border-right: 1px solid #BFBFBF; }
 
 
-/* greeting template */
-.g-photo { overflow: hidden; border-radius: 0 0 28px 28px; }
-.g-band { background: rgba(25, 202, 129, .10); border-radius: 4px; color: #fff; display: flex; align-items: center; justify-content: center; }
-.g-sec { display: flex; align-items: center; gap: 14px; color: var(--glow); }
-.g-sec::before, .g-sec::after { content: ""; flex: 1; border-top: 1px solid rgba(255,255,255,.55); }
-.g-names { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: 10px; row-gap: 12px; align-content: start; color: #fff; font-size: 14px; }
-.g-names span { position: relative; padding-right: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.g-names span::before { content: ""; position: absolute; right: 0; top: .5em; width: 7px; height: 7px; border-radius: 50%; background: var(--bright); }
-.g-foot-line { border-top: 1px solid rgba(255,255,255,.45); }
-.g-diamond { width: 7px; height: 7px; background: #fff; transform: rotate(45deg); }
 .white-logo { filter: brightness(0) invert(1); }
 
 /* empty image slot hint (preview only, excluded from export) */
@@ -189,3 +178,11 @@ body {
 /* page credits (not part of exported designs) */
 .credits { text-align: center; padding: 18px 28px 26px; font-size: 14px; font-weight: 300; color: #5d6d70; border-top: 1px solid var(--ui-line); margin-top: 8px; }
 .credits strong { font-weight: 500; color: var(--teal); }
+
+.type-group { grid-column: 1 / -1; margin: 8px 0 0; font-size: 13px; font-weight: 500; color: #5d6d70; }
+.type-group:first-child { margin-top: 0; }
+.page { position: absolute; overflow: hidden; background: #fff; }
+.stage.multi { background: transparent; overflow: visible; }
+.preview-inner .stage.multi { box-shadow: none; }
+.preview-inner .stage.multi .page { box-shadow: 0 2px 14px rgba(0,0,0,.14); }
+.notice { margin: 0; font-size: 13px; line-height: 1.7; background: #EEF6F6; border-radius: 6px; padding: 10px 12px; }
